@@ -55,6 +55,34 @@ class Mesh(ABC):
         """
         return self._c_mesh.vertex_appearances()
 
+    def block_indices(self) -> torch.Tensor:
+        """Get the 3D index of each block in the mesh.
+
+        Returns
+            Block indices on the CPU: (B, 3)
+        """
+        return self._c_mesh.block_indices()
+
+    def vertex_block_offsets(self) -> torch.Tensor:
+        """Get where the vertices of each block start.
+
+        Block i has the vertices [offsets[i], offsets[i + 1]).
+
+        Returns
+            Offsets on the CPU: (B + 1)
+        """
+        return self._c_mesh.vertex_block_offsets()
+
+    def triangle_block_offsets(self) -> torch.Tensor:
+        """Get where the triangles of each block start.
+
+        Block i has the triangles [offsets[i], offsets[i + 1]).
+
+        Returns
+            Offsets on the CPU: (B + 1)
+        """
+        return self._c_mesh.triangle_block_offsets()
+
     def __str__(self) -> str:
         """String representation of the mesh contents."""
         return (f'Mesh('

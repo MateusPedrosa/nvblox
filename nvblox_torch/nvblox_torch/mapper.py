@@ -271,6 +271,23 @@ class Mapper:
         assert 0 <= mapper_id < len(self._voxel_sizes)
         return ColorMesh(c_mesh=self._c_mapper.get_color_mesh(mapper_id))
 
+    def get_updated_color_mesh(self, mapper_id: int = 0) -> ColorMesh:
+        """Get the part of the color mesh that changed since the last call to this function.
+
+        The first call returns the whole mesh. Use block_indices(), vertex_block_offsets() and
+        triangle_block_offsets() of the returned mesh to split it into blocks. Blocks whose surface
+        disappeared are included, with no vertices. Blocks that were removed from the map, for
+        example by clear() or decay(), are not.
+
+        Call update_color_mesh() immediately before this function. The returned mesh is only valid
+        until the next call to a get_*_mesh() function, so copy the data to keep it.
+
+        Args:
+            mapper_id: The mapper to get the color mesh for.
+        """
+        assert 0 <= mapper_id < len(self._voxel_sizes)
+        return ColorMesh(c_mesh=self._c_mapper.get_updated_color_mesh(mapper_id))
+
     def get_feature_mesh(self, mapper_id: int = 0) -> FeatureMesh:
         """Get the feature mesh for a given mapper.
 

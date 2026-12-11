@@ -89,6 +89,42 @@ torch::Tensor PyMesh<NativeAppearanceType>::vertex_appearances() const {
   }
 }
 
+template <typename NativeAppearanceType>
+torch::Tensor PyMesh<NativeAppearanceType>::block_indices() const {
+  const int num_blocks = mesh_->block_indices.size();
+  auto tensor = torch::empty({num_blocks, 3}, torch::kInt32);
+  auto accessor = tensor.template accessor<int32_t, 2>();
+  for (int i = 0; i < num_blocks; ++i) {
+    for (int j = 0; j < 3; ++j) {
+      accessor[i][j] = mesh_->block_indices[i][j];
+    }
+  }
+  return tensor;
+}
+
+template <typename NativeAppearanceType>
+torch::Tensor PyMesh<NativeAppearanceType>::vertex_block_offsets() const {
+  const int num_blocks = mesh_->block_indices.size();
+  auto tensor = torch::zeros({num_blocks + 1}, torch::kInt32);
+  auto accessor = tensor.template accessor<int32_t, 1>();
+  for (int i = 0; i < num_blocks; ++i) {
+    accessor[i + 1] = mesh_->vertex_block_offsets[i + 1];
+  }
+  return tensor;
+}
+
+template <typename NativeAppearanceType>
+torch::Tensor PyMesh<NativeAppearanceType>::triangle_block_offsets() const {
+  const int num_blocks = mesh_->block_indices.size();
+  auto tensor = torch::zeros({num_blocks + 1}, torch::kInt32);
+  auto accessor = tensor.template accessor<int32_t, 1>();
+  for (int i = 0; i < num_blocks; ++i) {
+    // The native offsets count vertex indices, i.e. three per triangle.
+    accessor[i + 1] = mesh_->triangle_index_block_offsets[i + 1] / 3;
+  }
+  return tensor;
+}
+
 // Specializations
 template class PyMesh<nvblox::Color>;
 template class PyMesh<nvblox::FeatureArray>;

@@ -39,6 +39,13 @@ struct PyMesh : torch::CustomClassHolder {
   torch::Tensor triangles() const;
   torch::Tensor vertex_appearances() const;
 
+  // Getters describing which part of the mesh belongs to which block (on CPU).
+  // Block i has the vertices [vertex_block_offsets[i], vertex_block_offsets[i+1])
+  // and the triangles [triangle_block_offsets[i], triangle_block_offsets[i+1]).
+  torch::Tensor block_indices() const;
+  torch::Tensor vertex_block_offsets() const;
+  torch::Tensor triangle_block_offsets() const;
+
   NativeMeshPtr mesh_;
 };
 

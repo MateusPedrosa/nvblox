@@ -50,7 +50,10 @@ void defineMeshClass(torch::Library& m, const std::string& name) {
       .def(torch::init())
       .def("vertices", &MeshType::vertices)
       .def("triangles", &MeshType::triangles)
-      .def("vertex_appearances", &MeshType::vertex_appearances);
+      .def("vertex_appearances", &MeshType::vertex_appearances)
+      .def("block_indices", &MeshType::block_indices)
+      .def("vertex_block_offsets", &MeshType::vertex_block_offsets)
+      .def("triangle_block_offsets", &MeshType::triangle_block_offsets);
 }
 
 TORCH_LIBRARY(pynvblox, m) {
@@ -357,6 +360,7 @@ TORCH_LIBRARY(pynvblox, m) {
       .def("query_multi_occupancy", &Mapper::queryMultiOccupancy)
       // Access methods
       .def("get_color_mesh", &Mapper::getColorMesh)
+      .def("get_updated_color_mesh", &Mapper::getUpdatedColorMesh)
       .def("get_feature_mesh", &Mapper::getFeatureMesh)
       // File methods
       .def("output_color_mesh_ply", &Mapper::outputColorMeshPly)

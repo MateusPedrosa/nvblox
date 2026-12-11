@@ -271,6 +271,27 @@ c10::intrusive_ptr<pynvblox::PyColorMesh> Mapper::getColorMesh(long mapper_id) {
   return c10::make_intrusive<pynvblox::PyColorMesh>(serialized_mesh);
 }
 
+c10::intrusive_ptr<pynvblox::PyColorMesh> Mapper::getUpdatedColorMesh(
+    long mapper_id) {
+  CHECK_LT(static_cast<size_t>(mapper_id), mappers_.size());
+  CHECK_GE(mapper_id, 0);
+
+  // Serialize only the blocks that changed since the last call. The mapper keeps
+  // track of these if we don't pass a list of blocks.
+  constexpr float kUnlimitedBandwidth = -1.0F;
+  auto mapper = mappers_[mapper_id];
+  mapper->serializeSelectedLayers(nvblox::LayerType::kColorMesh,
+                                  kUnlimitedBandwidth);
+
+  auto serialized_mesh = mapper->serializedColorMeshLayer();
+  if (serialized_mesh->block_indices.empty()) {
+    // The serializer leaves its output buffers untouched if there is nothing to
+    // serialize, so they still contain the result of the previous call.
+    return c10::make_intrusive<pynvblox::PyColorMesh>();
+  }
+  return c10::make_intrusive<pynvblox::PyColorMesh>(serialized_mesh);
+}
+
 c10::intrusive_ptr<pynvblox::PyFeatureMesh> Mapper::getFeatureMesh(
     long mapper_id) {
   CHECK_LT(static_cast<size_t>(mapper_id), mappers_.size());

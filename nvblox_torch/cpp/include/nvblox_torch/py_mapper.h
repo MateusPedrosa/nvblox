@@ -73,6 +73,10 @@ struct Mapper : torch::CustomClassHolder {
   /// @brief Copies the mesh layer to a single monolith mesh on the CPU.
   /// @return A nvblox Mesh on the CPU.
   c10::intrusive_ptr<pynvblox::PyColorMesh> getColorMesh(long mapper_id = 0);
+  /// @brief Like getColorMesh(), but with only the blocks that changed since the
+  /// last call to this function (all blocks in the first call).
+  c10::intrusive_ptr<pynvblox::PyColorMesh> getUpdatedColorMesh(
+      long mapper_id = 0);
   c10::intrusive_ptr<pynvblox::PyFeatureMesh> getFeatureMesh(
       long mapper_id = 0);
 
