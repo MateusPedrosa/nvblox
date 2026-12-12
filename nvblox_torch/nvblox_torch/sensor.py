@@ -149,6 +149,34 @@ class Sensor:
                                                                vertical_fov_rad, min_valid_range_m)
         return cls(c_sensor)
 
+    @classmethod
+    def from_sonar_3d(cls,
+                   width: int,
+                   height: int,
+                   horizontal_fov_rad: float,
+                   vertical_fov_rad: float,
+                   min_valid_range_m: float = 0.001) -> 'Sensor':
+        """Create a 3D imaging sonar whose beams form an evenly spaced grid of azimuth and elevation angles.
+
+        Frame: x forward, y right, z down. The depth image holds the range along each beam, one
+        pixel per beam; column 0 is the beam at azimuth -horizontal_fov_rad / 2 and row 0 the beam
+        at elevation -vertical_fov_rad / 2. It is integrated like a lidar, so it uses the lidar
+        integrator parameters, e.g. lidar_projective_integrator_max_integration_distance_m.
+
+        Args:
+            width: Number of beams in azimuth (image columns), at least 2.
+            height: Number of beams in elevation (image rows), at least 2.
+            horizontal_fov_rad: Angle between the first and last column, below pi.
+            vertical_fov_rad: Angle between the first and last row, below pi.
+            min_valid_range_m: Minimum valid range in meters.
+
+        Returns:
+            Sensor object wrapping a Sonar3D.
+        """
+        c_sensor = get_nvblox_torch_class('Sensor').from_sonar_3d(
+            width, height, horizontal_fov_rad, vertical_fov_rad, min_valid_range_m)
+        return cls(c_sensor)
+
     @property
     def modality(self) -> str:
         """Get the sensor modality.

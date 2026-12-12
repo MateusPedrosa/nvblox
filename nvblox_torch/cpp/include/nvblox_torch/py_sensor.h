@@ -18,6 +18,7 @@
 
 #include <nvblox/sensors/camera.h>
 #include <nvblox/sensors/lidar.h>
+#include <nvblox/sensors/sonar_3d.h>
 #include <nvblox/sensors/type_indexed_store.h>
 
 namespace pynvblox {
@@ -43,6 +44,12 @@ struct PySensor : torch::CustomClassHolder {
                                                 int64_t num_elevation_divisions,
                                                 double vertical_fov_rad,
                                                 double min_valid_range_m);
+
+  /// Create sensor from Sonar3D (evenly spaced grid of beam angles)
+  static c10::intrusive_ptr<PySensor> fromSonar3D(int64_t width, int64_t height,
+                                                  double horizontal_fov_rad,
+                                                  double vertical_fov_rad,
+                                                  double min_valid_range_m);
 
   /// Get the sensor modality
   std::string getSensorModality() const;

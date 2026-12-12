@@ -110,6 +110,7 @@ add_nvblox_shared_library(
   src/integrators/occupancy_conversions.cpp
   src/integrators/instantiations/camera_inst.cu
   src/integrators/instantiations/lidar_inst.cu
+  src/integrators/instantiations/sonar_3d_inst.cu
   src/rays/sphere_tracer.cu
   src/interpolation/interpolation_3d.cpp
   src/io/mesh_io.cpp

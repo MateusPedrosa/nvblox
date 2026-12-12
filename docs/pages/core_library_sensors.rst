@@ -3,7 +3,7 @@
 Visual Sensors
 ==============
 
-``nvblox`` supports both :ref:`camera` and :ref:`lidar` sensors. It is also possible to extend the library to :ref:`extending-nvblox-to-support-other-sensors`.
+``nvblox`` supports :ref:`camera`, :ref:`lidar` and :ref:`sonar-3d` sensors. It is also possible to extend the library to :ref:`extending-nvblox-to-support-other-sensors`.
 
 .. _camera:
 
@@ -104,6 +104,70 @@ with intrinsic parameters defined in the table below:
    * - :math:`\text{vfov}`
      - ``vertical_fov_rad``
      - Vertical field of view [rad]
+
+.. _sonar-3d:
+
+3D Sonar
+--------
+
+The 3D sonar sensor models a 3D imaging sonar: it measures one **range** :math:`r` per beam, and
+its beams form an evenly spaced grid of **azimuth** :math:`\theta` and **elevation**
+:math:`\varphi` angles, as in the Water Linked Sonar 3D-15. Each pixel of its depth image holds
+the range along one beam. Sonars that measure a single fan of beams (multibeam echosounders,
+profilers) or intensity without elevation (forward-looking imaging sonars) do not fit this model.
+
+The sonar operates in a **forward-right-down coordinate frame**:
+
+- **X-axis**: Forward (:math:`\theta = 0^\circ`, :math:`\varphi = 0^\circ`)
+- **Y-axis**: Right (:math:`\theta > 0`)
+- **Z-axis**: Down (:math:`\varphi > 0`)
+
+Because the field of view is symmetric, a forward-left-up frame works too; only the order of
+the image's columns and rows changes. A 3D point :math:`P = (X, Y, Z)` converts to spherical
+coordinates using:
+
+.. math::
+
+   r = \sqrt{X^2 + Y^2 + Z^2} \\
+   \theta = \operatorname{atan2}(Y, X) \\
+   \varphi = \operatorname{atan2}\!\left(Z, \sqrt{X^2 + Y^2}\right)
+
+The first and last beams lie on the edges of the field of view, so the image coordinates are
+
+.. math::
+
+   u = \left(\theta + \frac{\Theta}{2}\right) \cdot \frac{W - 1}{\Theta} + \frac{1}{2} \\
+   v = \left(\varphi + \frac{\Phi}{2}\right) \cdot \frac{H - 1}{\Phi} + \frac{1}{2}
+
+where the :math:`\frac{1}{2}` places the beams at the pixel centres, as for the other sensors.
+The intrinsic parameters are:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - Notation
+     - Parameter name in :nvblox_code_link:`<nvblox/include/nvblox/sensors/sonar_3d.h>`.
+     - Description
+   * - :math:`W`
+     - ``width``
+     - Number of beams in azimuth (depth image width)
+   * - :math:`H`
+     - ``height``
+     - Number of beams in elevation (depth image height)
+   * - :math:`\Theta`
+     - ``horizontal_fov_rad``
+     - Angle between the first and last column [rad], below :math:`\pi`
+   * - :math:`\Phi`
+     - ``vertical_fov_rad``
+     - Angle between the first and last row [rad], below :math:`\pi`
+
+Unlike the LiDAR's, the sonar's view bounds follow its orientation, so it can be tilted freely.
+Its depth image is interpolated like a LiDAR's. The sonar is integrated by the mapper's LiDAR
+integrators, so it uses their parameters, e.g.
+``lidar_projective_integrator_max_integration_distance_m``. For the same reason, one mapper
+cannot integrate both a LiDAR and a 3D sonar: they would share a viewpoint cache, which aborts on
+the second sensor type.
 
 .. _extending-nvblox-to-support-other-sensors:
 

@@ -127,9 +127,13 @@ void Mapper::integrateDepth(torch::Tensor depth_frame_t, torch::Tensor T_L_C_t,
     integrateDepthWithSensorType(mapper, depth_frame_t, T_L_C_t,
                                  sensor->getNvbloxSensor<nvblox::Lidar>(),
                                  mask_frame_t);
+  } else if (sensor->isSensorType<nvblox::Sonar3D>()) {
+    integrateDepthWithSensorType(mapper, depth_frame_t, T_L_C_t,
+                                 sensor->getNvbloxSensor<nvblox::Sonar3D>(),
+                                 mask_frame_t);
   } else {
     LOG(ERROR) << "Unknown sensor type in integrateDepth. Supported sensor "
-                  "types are Camera and Lidar.";
+                  "types are Camera, Lidar and Sonar3D.";
   }
 }
 

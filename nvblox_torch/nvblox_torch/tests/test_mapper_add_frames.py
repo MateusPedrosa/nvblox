@@ -312,6 +312,39 @@ def test_lidar_vertical_fov() -> None:
     assert abs(z.min().item() + expected) < 2 * VOXEL_SIZE_M
 
 
+def test_sonar_3d_sees_a_wall() -> None:
+    """A sonar's view of a wall is mapped where the wall is, also when the sonar is turned."""
+    sensor = Sensor.from_sonar_3d(256, 64, np.radians(90.0), np.radians(40.0), 0.2)
+    assert sensor.modality == 'sonar_3d' and sensor.width == 256 and sensor.height == 64
+
+    azimuth = np.radians(np.linspace(-45.0, 45.0, 256))[None, :]
+    elevation = np.radians(np.linspace(-20.0, 20.0, 64))[:, None]
+    beams = np.stack([np.cos(elevation) * np.cos(azimuth),
+                      np.cos(elevation) * np.sin(azimuth),
+                      np.sin(elevation) * np.ones_like(azimuth)], -1)  # x forward, y right, z down
+    for pitch_deg in (0.0, 90.0):
+        # The sonar sits at the origin and faces the plane x = 4 m, or looks down at z = -4 m.
+        pitch = np.radians(pitch_deg)
+        rotation = np.array([[np.cos(pitch), 0, np.sin(pitch)], [0, 1, 0],
+                             [-np.sin(pitch), 0, np.cos(pitch)]])
+        normal = rotation @ np.array([1.0, 0.0, 0.0])    # direction of the sonar's x axis
+        ranges = 4.0 / (beams @ rotation.T @ normal)
+        pose = torch.eye(4)
+        pose[:3, :3] = torch.from_numpy(rotation).float()
+        mapper = Mapper(voxel_sizes_m=[0.05], integrator_types=[ProjectiveIntegratorType.TSDF])
+        mapper.add_depth_frame(torch.from_numpy(ranges.astype(np.float32)).cuda(), pose, sensor)
+        mapper.update_color_mesh()
+        vertices = mapper.get_color_mesh().vertices().cpu().numpy()
+        distance_to_wall = vertices @ normal - 4.0
+        assert len(vertices) > 1000
+        assert np.percentile(np.abs(distance_to_wall), 99) < 0.05
+        # The wall is covered up to the edges of the field of view.
+        sideways = np.abs(vertices @ (rotation @ np.array([0.0, 1.0, 0.0])))
+        vertical = np.abs(vertices @ (rotation @ np.array([0.0, 0.0, 1.0])))
+        assert sideways.max() > 0.95 * 4.0 * np.tan(np.radians(45.0))
+        assert vertical.max() > 0.95 * 4.0 * np.tan(np.radians(20.0))
+
+
 def test_mixed_sensors() -> None:
     """Test using multiple different sensor types in the same mapper."""
     mapper = Mapper(voxel_sizes_m=[VOXEL_SIZE_M], integrator_types=[ProjectiveIntegratorType.TSDF])

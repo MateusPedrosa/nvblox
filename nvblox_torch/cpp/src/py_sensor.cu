@@ -67,7 +67,28 @@ c10::intrusive_ptr<PySensor> PySensor::fromLidar(
   return sensor;
 }
 
+c10::intrusive_ptr<PySensor> PySensor::fromSonar3D(int64_t width,
+                                                   int64_t height,
+                                                   double horizontal_fov_rad,
+                                                   double vertical_fov_rad,
+                                                   double min_valid_range_m) {
+  auto sensor = c10::make_intrusive<PySensor>();
+
+  nvblox::Sonar3D sonar(width, height, horizontal_fov_rad, vertical_fov_rad,
+                        min_valid_range_m);
+  sensor->sensor_store_.set(std::move(sonar));
+  sensor->modality_ = nvblox::Sonar3D::sensor_modality();
+  sensor->width_ = width;
+  sensor->height_ = height;
+
+  return sensor;
+}
+
 std::string PySensor::getSensorModality() const {
+  // The 3D sonar is integrated like a LiDAR, but is reported as itself.
+  if (isSensorType<nvblox::Sonar3D>()) {
+    return "sonar_3d";
+  }
   switch (modality_) {
     case nvblox::SensorModality::kCamera:
       return "camera";
