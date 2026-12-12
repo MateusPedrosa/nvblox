@@ -294,6 +294,24 @@ def test_add_depth_frame_with_lidar() -> None:
                                mapper_id=0)
 
 
+def test_lidar_vertical_fov() -> None:
+    """The vertical field of view passed to from_lidar() is the one the lidar uses."""
+    mapper = Mapper(voxel_sizes_m=[VOXEL_SIZE_M], integrator_types=[ProjectiveIntegratorType.TSDF])
+    vertical_fov_rad = np.radians(40.0)
+    sensor = Sensor.from_lidar(num_azimuth_divisions=1024,
+                               num_elevation_divisions=32,
+                               vertical_fov_rad=vertical_fov_rad,
+                               min_valid_range_m=0.2)
+    # Every beam hits a sphere of radius 5 m, so the surface spans +-5 m * sin(vfov / 2) in height.
+    depth_frame = torch.full((32, 1024), 5.0, device='cuda', dtype=torch.float32)
+    mapper.add_depth_frame(depth_frame, torch.eye(4), sensor)
+    mapper.update_color_mesh()
+    z = mapper.get_color_mesh().vertices()[:, 2]
+    expected = 5.0 * np.sin(vertical_fov_rad / 2)
+    assert abs(z.max().item() - expected) < 2 * VOXEL_SIZE_M
+    assert abs(z.min().item() + expected) < 2 * VOXEL_SIZE_M
+
+
 def test_mixed_sensors() -> None:
     """Test using multiple different sensor types in the same mapper."""
     mapper = Mapper(voxel_sizes_m=[VOXEL_SIZE_M], integrator_types=[ProjectiveIntegratorType.TSDF])

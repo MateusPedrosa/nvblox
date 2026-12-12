@@ -58,7 +58,7 @@ c10::intrusive_ptr<PySensor> PySensor::fromLidar(
   auto sensor = c10::make_intrusive<PySensor>();
 
   nvblox::Lidar lidar(num_azimuth_divisions, num_elevation_divisions,
-                      vertical_fov_rad, min_valid_range_m);
+                      min_valid_range_m, vertical_fov_rad);
   sensor->sensor_store_.set(std::move(lidar));
   sensor->modality_ = nvblox::SensorModality::kLidar;
   sensor->width_ = num_azimuth_divisions;
